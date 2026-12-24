@@ -6,7 +6,7 @@ TOPIC="${1:-topologia.eventos}"
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
 echo ">> Publicando eventos em '${TOPIC}'..."
-${DOCKER:-docker} exec -i morfeu-kafka /opt/kafka/bin/kafka-console-producer.sh \
+${COMPOSE:-${DOCKER:-docker} compose} exec -T kafka /opt/kafka/bin/kafka-console-producer.sh \
   --bootstrap-server kafka:9092 \
   --topic "${TOPIC}" < "${DIR}/data/sample_events.json"
 

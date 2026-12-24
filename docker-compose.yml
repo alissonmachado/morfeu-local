@@ -38,8 +38,8 @@ services:
     command: ["/data"]
     volumes: [rustfs_data:/data]
     ports:
-      - "9000:9000"
-      - "9001:9001"
+      - "127.0.0.1:9000:9000"
+      - "127.0.0.1:9001:9001"
     networks: [morfeu_net]
 
   warehouse-init:
@@ -76,7 +76,6 @@ services:
   # ------------------------------------------------------------------
   iceberg-rest:
     image: apache/iceberg-rest-fixture:1.10.1
-    container_name: morfeu-iceberg-rest
     hostname: iceberg-rest
     depends_on:
       warehouse-init:
@@ -90,7 +89,7 @@ services:
       CATALOG_S3_ENDPOINT: http://rustfs:9000
       CATALOG_S3_PATH__STYLE__ACCESS: "true"
     ports:
-      - "8181:8181"
+      - "127.0.0.1:8181:8181"
     networks:
       - morfeu_net
 
@@ -99,11 +98,10 @@ services:
   # ------------------------------------------------------------------
   kafka:
     image: apache/kafka:3.9.1
-    container_name: morfeu-kafka
     hostname: kafka
     ports:
-      - "9092:9092"     # listener interno (rede docker)
-      - "29092:29092"   # listener para acesso a partir do host
+      - "127.0.0.1:9092:9092"     # listener interno (rede docker)
+      - "127.0.0.1:29092:29092"   # listener para acesso a partir do host
     environment:
       KAFKA_NODE_ID: 1
       KAFKA_PROCESS_ROLES: broker,controller
@@ -129,7 +127,6 @@ services:
   # Cria o tópico de eventos e encerra (job one-shot)
   kafka-init:
     image: apache/kafka:3.9.1
-    container_name: morfeu-kafka-init
     depends_on:
       kafka:
         condition: service_healthy
@@ -147,13 +144,12 @@ services:
     build:
       context: ./flink
     image: morfeu/flink:1.20-iceberg
-    container_name: morfeu-flink-jobmanager
     hostname: flink-jobmanager
     depends_on:
       - iceberg-rest
       - kafka-init
     ports:
-      - "8081:8081"   # Flink Web UI
+      - "127.0.0.1:8081:8081"   # Flink Web UI
     command: jobmanager
     environment:
       AWS_ACCESS_KEY_ID: ${S3_ACCESS_KEY:?Defina S3_ACCESS_KEY}
@@ -173,7 +169,6 @@ services:
     build:
       context: ./flink
     image: morfeu/flink:1.20-iceberg
-    container_name: morfeu-flink-taskmanager
     depends_on:
       - flink-jobmanager
     command: taskmanager
@@ -193,10 +188,9 @@ services:
   # ------------------------------------------------------------------
   mongodb:
     image: mongo:7
-    container_name: morfeu-mongodb
     hostname: mongodb
     ports:
-      - "27017:27017"
+      - "127.0.0.1:27017:27017"
     volumes:
       - mongo_data:/data/db
     networks:
@@ -209,8 +203,7 @@ services:
 
   # UI web para inspecionar a coleção de auditoria no MongoDB
   mongo-express:
-    image: mongo-express:latest
-    container_name: morfeu-mongo-express
+    image: mongo-express:1.0.2-20
     hostname: mongo-express
     depends_on:
       mongodb:
@@ -219,7 +212,7 @@ services:
       ME_CONFIG_MONGODB_URL: mongodb://mongodb:27017/
       ME_CONFIG_BASICAUTH: "false"
     ports:
-      - "8091:8081"   # UI web (http://localhost:8091) — mongodb aqui não tem auth
+      - "127.0.0.1:8091:8081"   # UI web (http://localhost:8091) — mongodb aqui não tem auth
     networks:
       - morfeu_net
 
@@ -228,7 +221,6 @@ services:
     build:
       context: ./audit
     image: morfeu/audit-consumer:latest
-    container_name: morfeu-audit-consumer
     depends_on:
       kafka:
         condition: service_healthy
@@ -254,7 +246,6 @@ services:
     build:
       context: ./producer
     image: morfeu/dadosgov-producer:latest
-    container_name: morfeu-dadosgov-producer
     profiles: ["ingest"]     # não sobe no `up` padrão; use `make ingest`
     depends_on:
       kafka:
@@ -275,7 +266,6 @@ services:
     build:
       context: ./loader
     image: morfeu/loader:latest
-    container_name: morfeu-loader
     profiles: ["load"]     # não sobe no `up` padrão; use `make load-*`
     depends_on:
       - iceberg-rest
@@ -296,7 +286,6 @@ services:
   # ------------------------------------------------------------------
   trino:
     image: trinodb/trino:476
-    container_name: morfeu-trino
     hostname: trino
     environment:
       AWS_ACCESS_KEY_ID: ${S3_ACCESS_KEY:?Defina S3_ACCESS_KEY}
@@ -305,7 +294,7 @@ services:
     depends_on:
       - iceberg-rest
     ports:
-      - "8080:8080"   # Trino Web UI / cliente
+      - "127.0.0.1:8080:8080"   # Trino Web UI / cliente
     volumes:
       - ./trino/catalog:/etc/trino/catalog
     networks:
@@ -315,7 +304,7 @@ services:
     image: dbeaver/cloudbeaver:25.2.0
     depends_on: [trino]
     ports:
-      - "8978:8978"
+      - "127.0.0.1:8978:8978"
     volumes:
       - cloudbeaver_workspace:/opt/cloudbeaver/workspace
     networks: [morfeu_net]

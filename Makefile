@@ -47,10 +47,10 @@ logs:
 	$(COMPOSE) logs -f
 
 pipeline:
-	DOCKER="$(DOCKER)" ./scripts/submit_pipeline.sh
+	COMPOSE="$(COMPOSE)" bash ./scripts/submit_pipeline.sh
 
 produce:
-	DOCKER="$(DOCKER)" ./scripts/produce_sample.sh
+	COMPOSE="$(COMPOSE)" bash ./scripts/produce_sample.sh
 
 # 'run <serviço>' inclui o serviço mesmo com profile definido — portável entre docker/nerdctl.
 ingest:
@@ -63,10 +63,10 @@ dump:
 	$(COMPOSE) run --rm --build -e DADOSGOV_MODE=dump dadosgov-producer
 
 trino:
-	$(DOCKER) exec -it morfeu-trino trino
+	$(COMPOSE) exec trino trino
 
 mongo:
-	$(DOCKER) exec -it morfeu-mongodb mongosh morfeu --eval "db.topologia_raw.find().limit(5).pretty()"
+	$(COMPOSE) exec mongodb mongosh morfeu --eval "db.topologia_raw.find().limit(5).pretty()"
 
 load-acessos:
 	$(COMPOSE) run --rm --build \
