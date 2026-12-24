@@ -157,8 +157,10 @@ services:
     image: morfeu/flink:1.20-iceberg
     hostname: flink-jobmanager
     depends_on:
-      - iceberg-rest
-      - kafka-init
+      iceberg-rest:
+        condition: service_healthy
+      kafka-init:
+        condition: service_completed_successfully
     ports:
       - "127.0.0.1:8081:8081"   # Flink Web UI
     command: jobmanager
@@ -233,8 +235,8 @@ services:
       context: ./audit
     image: morfeu/audit-consumer:latest
     depends_on:
-      kafka:
-        condition: service_healthy
+      kafka-init:
+        condition: service_completed_successfully
       mongodb:
         condition: service_healthy
     environment:
@@ -259,8 +261,8 @@ services:
     image: morfeu/dadosgov-producer:latest
     profiles: ["ingest"]     # não sobe no `up` padrão; use `make ingest`
     depends_on:
-      kafka:
-        condition: service_healthy
+      kafka-init:
+        condition: service_completed_successfully
     env_file:
       - .env
     networks:
@@ -279,7 +281,8 @@ services:
     image: morfeu/loader:latest
     profiles: ["load"]     # não sobe no `up` padrão; use `make load-*`
     depends_on:
-      - iceberg-rest
+      iceberg-rest:
+        condition: service_healthy
     environment:
       S3_ENDPOINT: http://rustfs:9000
       S3_ACCESS_KEY: ${S3_ACCESS_KEY:?Defina S3_ACCESS_KEY}
@@ -303,7 +306,8 @@ services:
       AWS_SECRET_ACCESS_KEY: ${S3_SECRET_KEY:?Defina S3_SECRET_KEY}
       AWS_REGION: us-east-1
     depends_on:
-      - iceberg-rest
+      iceberg-rest:
+        condition: service_healthy
     ports:
       - "127.0.0.1:8080:8080"   # Trino Web UI / cliente
     volumes:
