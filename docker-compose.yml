@@ -11,6 +11,7 @@ networks:
 
 volumes:
   rustfs_data:
+  cloudbeaver_workspace:
   mongo_data:
 
 services:
@@ -309,3 +310,12 @@ services:
       - ./trino/catalog:/etc/trino/catalog
     networks:
       - morfeu_net
+
+  cloudbeaver:
+    image: dbeaver/cloudbeaver:25.2.0
+    depends_on: [trino]
+    ports:
+      - "8978:8978"
+    volumes:
+      - cloudbeaver_workspace:/opt/cloudbeaver/workspace
+    networks: [morfeu_net]
