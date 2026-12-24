@@ -144,7 +144,7 @@ services:
     entrypoint:
       - /bin/sh
       - -c
-      - /opt/kafka/bin/kafka-topics.sh --bootstrap-server kafka:9092 --create --if-not-exists --topic topologia.eventos --partitions 3 --replication-factor 1; echo 'Topico topologia.eventos pronto'
+      - /opt/kafka/bin/kafka-topics.sh --bootstrap-server kafka:9092 --create --if-not-exists --topic topologia.eventos --partitions 3 --replication-factor 1 && echo 'Topico topologia.eventos pronto'
     networks:
       - morfeu_net
 
