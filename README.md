@@ -96,8 +96,9 @@ Os números históricos incluem dados reais e não representam a demonstração 
 
 ## Limitações
 
-O catálogo REST fica em memória. **Reiniciar ou recriar iceberg-rest perde os
-metadados do catálogo**, mesmo com os arquivos preservados no RustFS.
+O catálogo SQLite fica no volume `catalog_data` e os objetos do RustFS em
+`rustfs_data`. Preserve ambos no mesmo projeto Compose. **Antes de atualizar
+uma instalação antiga**, consulte a [nota de migração](docs/guia.md#migração-do-catálogo).
 A carga em lote exige arquivos locais e cerca de 10–12 GB livres. Use apenas
 em ambiente local, pois há serviços sem autenticação.
 

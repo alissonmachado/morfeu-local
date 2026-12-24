@@ -10,6 +10,7 @@ networks:
     driver: bridge
 
 volumes:
+  catalog_data:
   rustfs_data:
   cloudbeaver_workspace:
   mongo_data:
@@ -72,18 +73,28 @@ services:
 
   # ------------------------------------------------------------------
   # Catálogo Iceberg REST (apache/iceberg-rest-fixture)
-  #   Metadados do catálogo em SQLite in-memory (ver nota no README).
+  # O processo iceberg da fixture 1.10.1 usa UID/GID 1000.
+  catalog-perms:
+    image: busybox:1.37.0
+    command: ["chown", "1000:1000", "/catalog"]
+    volumes: [catalog_data:/catalog]
+    networks: [morfeu_net]
+
   # ------------------------------------------------------------------
   iceberg-rest:
     image: apache/iceberg-rest-fixture:1.10.1
     hostname: iceberg-rest
+    volumes: [catalog_data:/catalog]
     depends_on:
+      catalog-perms:
+        condition: service_completed_successfully
       warehouse-init:
         condition: service_completed_successfully
     environment:
       AWS_ACCESS_KEY_ID: ${S3_ACCESS_KEY:?Defina S3_ACCESS_KEY}
       AWS_SECRET_ACCESS_KEY: ${S3_SECRET_KEY:?Defina S3_SECRET_KEY}
       AWS_REGION: us-east-1
+      CATALOG_URI: jdbc:sqlite:/catalog/iceberg_catalog.db
       CATALOG_WAREHOUSE: s3://warehouse/
       CATALOG_IO__IMPL: org.apache.iceberg.aws.s3.S3FileIO
       CATALOG_S3_ENDPOINT: http://rustfs:9000

@@ -409,10 +409,9 @@ morfeu-local/
 
 ## Notas de projeto
 
-- **Catálogo REST em memória.** O `iceberg-rest-fixture` guarda os metadados em
-  SQLite in-memory: `make clean` (ou reiniciar o `iceberg-rest`) zera o catálogo.
-  Para persistência entre reinícios, aponte-o para um Postgres (`CATALOG_URI`,
-  `CATALOG_JDBC_USER`, `CATALOG_JDBC_PASSWORD`).
+- **Catálogo REST persistente.** O Iceberg REST usa um arquivo SQLite em
+  `catalog_data`. Recriar o catálogo e o RustFS preserva as tabelas se os
+  dois volumes forem mantidos. O comando `make clean` remove esses volumes.
 - **create/update/delete lógico.** Modelo *append-only*: cada evento é uma linha
   com `tipo_operacao`; o estado atual sai da consulta com `row_number()`. Para
   *upsert* nativo (Iceberg v2 + chave `id_no`), configure o sink do Flink em modo
@@ -585,3 +584,21 @@ O volume rustfs_data é novo. Dados antigos do MinIO não são migrados automati
 Evite compartilhar a saída completa de docker compose config, que expande as credenciais.
 
 Consulte também o [guia do CloudBeaver](cloudbeaver.md).
+
+## Migração do catálogo
+
+A imagem `apache/iceberg-rest-fixture:1.10.1` usa por padrão
+`jdbc:sqlite:/tmp/iceberg_catalog.db`. Na configuração anterior, o arquivo
+ficava dentro do contêiner. **Antes de recriar ou remover o contêiner antigo**,
+interrompa as gravações e faça um backup consistente do SQLite e dos objetos
+do RustFS. Um volume novo começa vazio e não importa as tabelas antigas
+automaticamente.
+
+O Compose define `CATALOG_URI=jdbc:sqlite:/catalog/iceberg_catalog.db`.
+O serviço `catalog-perms` prepara a raiz do volume `catalog_data` para o
+usuário `iceberg` (UID e GID 1000). Para restaurar um backup, com o catálogo
+parado, coloque o banco em `iceberg_catalog.db` na raiz desse volume e garanta
+que o usuário possa ler e gravar o arquivo. Use o volume `rustfs_data`
+correspondente e o mesmo nome de projeto Compose. Valide com
+`SHOW TABLES FROM iceberg.morfeu` e confira as contagens antes de voltar
+a gravar. A persistência do catálogo não restaura jobs do Flink.
