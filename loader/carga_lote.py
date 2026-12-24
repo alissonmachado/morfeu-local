@@ -19,7 +19,7 @@ Config via variáveis de ambiente:
   LOADER_CHUNK_SIZE    linhas por lote lido/gravado (padrão 200000)
   LOADER_MAX_ROWS      corta a carga após N linhas (0 = sem limite; usar
                        para testar antes de rodar o arquivo inteiro)
-  LOADER_ARCHIVE_ONLY  "true" = só arquiva o raw no MinIO e sai, sem tocar na
+  LOADER_ARCHIVE_ONLY  "true" = só arquiva o raw no RustFS e sai, sem tocar na
                        tabela Iceberg (para arquivar o raw de uma carga que
                        já rodou antes, sem duplicar dados por reprocessar)
 
@@ -27,7 +27,7 @@ Antes de processar, o arquivo original (.zip ou .csv, do jeito que veio da
 ANATEL) é copiado para s3://warehouse/raw/<tabela>/<nome_do_arquivo> — é a
 auditoria equivalente ao MongoDB da trilha de streaming (audit-consumer),
 já que esta trilha em lote nunca passa pelo Kafka. Idempotente: se o objeto
-já existir no MinIO, o upload é pulado.
+já existir no RustFS, o upload é pulado.
 """
 import io
 import json
@@ -81,9 +81,9 @@ CATALOG_PROPS = {
     "type": "rest",
     "uri": os.getenv("ICEBERG_REST_URI", "http://iceberg-rest:8181"),
     "warehouse": os.getenv("ICEBERG_WAREHOUSE", "s3://warehouse/"),
-    "s3.endpoint": os.getenv("S3_ENDPOINT", "http://minio:9000"),
-    "s3.access-key-id": os.getenv("S3_ACCESS_KEY", "admin"),
-    "s3.secret-access-key": os.getenv("S3_SECRET_KEY", "password"),
+    "s3.endpoint": os.getenv("S3_ENDPOINT", "http://rustfs:9000"),
+    "s3.access-key-id": os.environ["S3_ACCESS_KEY"],
+    "s3.secret-access-key": os.environ["S3_SECRET_KEY"],
     "s3.path-style-access": "true",
     "s3.region": os.getenv("S3_REGION", "us-east-1"),
 }

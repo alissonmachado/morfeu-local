@@ -1,6 +1,6 @@
 # Flink 1.20 com os conectores necessários para o morfeu:
 #   - iceberg-flink-runtime       : sink/source Iceberg
-#   - iceberg-aws-bundle          : S3FileIO (grava no MinIO/S3)
+#   - iceberg-aws-bundle          : S3FileIO (grava no RustFS/S3)
 #   - flink-sql-connector-kafka   : source Kafka
 #   - flink-shaded-hadoop-2-uber  : classes org.apache.hadoop.* exigidas
 #                                   pelo catálogo Iceberg no Flink

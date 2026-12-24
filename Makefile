@@ -24,7 +24,7 @@ help:
 	@echo "  make logs      Segue os logs de todos os serviços"
 	@echo "  make ps        Lista o status dos serviços"
 	@echo "  make down      Para e remove os containers"
-	@echo "  make clean     down + remove volumes (zera MinIO e Mongo)"
+	@echo "  make clean     down + remove volumes (zera RustFS e Mongo)"
 	@echo ""
 	@echo "  Rancher Desktop (containerd): acrescente COMPOSE=\"nerdctl compose\" DOCKER=nerdctl"
 
