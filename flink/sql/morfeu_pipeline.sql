@@ -9,7 +9,7 @@ SET 'execution.checkpointing.interval' = '30 s';
 SET 'pipeline.name' = 'morfeu-ingestao-topologia';
 
 -- ---------------------------------------------------------------------
--- 1) Catálogo Iceberg via REST (aponta para o iceberg-rest + MinIO)
+-- 1) Catálogo Iceberg via REST (aponta para o iceberg-rest + RustFS)
 -- ---------------------------------------------------------------------
 CREATE CATALOG morfeu_iceberg WITH (
   'type'                 = 'iceberg',
@@ -17,9 +17,7 @@ CREATE CATALOG morfeu_iceberg WITH (
   'uri'                  = 'http://iceberg-rest:8181',
   'warehouse'            = 's3://warehouse/',
   'io-impl'              = 'org.apache.iceberg.aws.s3.S3FileIO',
-  's3.endpoint'          = 'http://minio:9000',
-  's3.access-key-id'     = 'admin',
-  's3.secret-access-key' = 'password',
+  's3.endpoint'          = 'http://rustfs:9000',
   's3.path-style-access' = 'true',
   'client.region'        = 'us-east-1'
 );
